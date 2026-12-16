@@ -44,7 +44,7 @@
       const [miniUp, bookUp] = await Promise.all([up(mini), up(book)]);
       if (miniUp) return go(mini);
       if (bookUp) return go(book);
-      document.getElementById("status").textContent = "켜져 있는 맥이 없습니다.";
+      document.getElementById("status").textContent = "자동으로 열지 못했습니다. 아래 주소로 들어가 보세요.";
       document.getElementById("fallback").hidden = false;
     })();
   </script>
