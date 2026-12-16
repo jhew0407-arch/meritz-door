@@ -15,7 +15,7 @@
 <body>
   <main>
     <p id="status">켜져 있는 맥으로 연결하는 중</p>
-    <p id="fallback" hidden>자동으로 열리지 않으면 직접 고르세요. <a id="mini-link" href="https://macmini.tailc33632.ts.net:10000/">맥미니</a> · <a id="book-link" href="https://jangho-macbookair.tailc33632.ts.net/">맥북</a></p>
+    <p id="fallback" hidden>안 열리면 직접 고르세요. <a href="https://macmini.tailc33632.ts.net:10000/">맥미니</a> · <a href="https://jangho-macbookair.tailc33632.ts.net/">맥북</a></p>
   </main>
   <script>
     const mini = "https://macmini.tailc33632.ts.net:10000";
@@ -30,11 +30,11 @@
       location.replace(next);
     }
 
-    async function ask(url) {
+    async function up(origin) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const timer = setTimeout(() => ctrl.abort(), 2500);
       try {
-        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+        const res = await fetch(origin + "/api/health?t=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
         if (!res.ok) return false;
         const data = await res.json();
         return data.ok === true;
@@ -45,17 +45,12 @@
       }
     }
 
-    async function up(origin) {
-      const direct = await ask(origin + "/api/health?t=" + Date.now());
-      if (direct === true) return true;
-      const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(origin + "/api/health?t=" + Date.now());
-      return (await ask(proxied)) === true;
-    }
-
     (async () => {
       const pair = await Promise.all([up(mini), up(book)]);
-      if (pair[0]) return go(mini);
-      if (pair[1]) return go(book);
+      if (pair[0] === true) return go(mini);
+      if (pair[1] === true) return go(book);
+      if (pair[0] === null) return go(mini);
+      if (pair[1] === null) return go(book);
       document.getElementById("status").textContent = "켜져 있는 맥이 없습니다.";
       document.getElementById("fallback").hidden = false;
     })();
